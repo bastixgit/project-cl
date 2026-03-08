@@ -44,22 +44,42 @@ export function useTrip(id: number) {
 export function useCreateTrip() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: InsertTrip) => {
-      // Coerce dates to ISO strings before sending if they are Date objects
-      const payload = {
-        ...data,
-        startDate: data.startDate ? new Date(data.startDate).toISOString() : undefined,
-        endDate: data.endDate ? new Date(data.endDate).toISOString() : undefined,
+    mutationFn: async (data: any) => {
+      // Filter out empty strings and convert dates properly
+      const payload: any = {
+        title: data.title,
+        description: data.description || undefined,
+        coverImageUrl: data.coverImageUrl || undefined,
+        isPublic: data.isPublic !== false,
       };
-      
+
+      // Handle dates - convert valid date strings to ISO format
+      if (data.startDate && data.startDate.trim()) {
+        try {
+          payload.startDate = new Date(data.startDate).toISOString();
+        } catch {
+          // If date conversion fails, don't include it
+        }
+      }
+      if (data.endDate && data.endDate.trim()) {
+        try {
+          payload.endDate = new Date(data.endDate).toISOString();
+        } catch {
+          // If date conversion fails, don't include it
+        }
+      }
+
       const res = await fetch(api.trips.create.path, {
         method: api.trips.create.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to create trip");
-      return res.json() as Promise<TripResponse>;
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to create trip");
+      }
+      return res.json() as Promise<any>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.trips.listMine.path] });

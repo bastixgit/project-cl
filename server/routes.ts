@@ -101,9 +101,11 @@ export async function registerRoutes(
       res.status(201).json(trip);
     } catch (e) {
       if (e instanceof z.ZodError) {
-        res.status(400).json({ message: e.errors[0].message, field: e.errors[0].path.join('.') });
+        console.error("Validation error:", e.errors[0]);
+        res.status(400).json({ message: e.errors[0].message, field: e.errors[0].path.join('.'), details: e.errors[0] });
       } else {
-        res.status(400).json({ message: "Bad request" });
+        console.error("Create trip error:", e);
+        res.status(400).json({ message: "Bad request", error: String(e) });
       }
     }
   });

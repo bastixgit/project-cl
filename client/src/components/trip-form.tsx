@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertTripSchema } from "@shared/schema";
 import { useCreateTrip } from "@/hooks/use-trips";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,12 +9,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { MapPin, Plus } from "lucide-react";
+import { MapPin, Plus, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
-const formSchema = insertTripSchema.extend({
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+const formSchema = z.object({
+  title: z.string().min(1, "Trip title is required"),
+  description: z.string().optional().default(""),
+  startDate: z.string().optional().default(""),
+  endDate: z.string().optional().default(""),
+  coverImageUrl: z.string().optional().default(""),
+  isPublic: z.boolean().default(true),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -23,11 +27,18 @@ type FormData = z.infer<typeof formSchema>;
 export function CreateTripDialog() {
   const [open, setOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { toast } = useToast();
   const { mutate: createTrip, isPending } = useCreateTrip();
 
-  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors }, setValue, watch, reset } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      title: "",
+      description: "",
+      startDate: "",
+      endDate: "",
+      coverImageUrl: "",
       isPublic: true,
     }
   });
@@ -35,10 +46,18 @@ export function CreateTripDialog() {
   const isPublic = watch("isPublic");
 
   const onSubmit = (data: FormData) => {
+    setSubmitError(null);
     createTrip(data, {
       onSuccess: (newTrip) => {
+        toast({ title: "Trip created!", description: "Your journey has been started." });
+        reset();
         setOpen(false);
         setLocation(`/trip/${newTrip.id}`);
+      },
+      onError: (error) => {
+        const message = error instanceof Error ? error.message : "Failed to create trip";
+        setSubmitError(message);
+        toast({ title: "Error", description: message, variant: "destructive" });
       }
     });
   };
@@ -65,8 +84,15 @@ export function CreateTripDialog() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 flex flex-col gap-5 bg-background">
+          {submitError && (
+            <div className="flex gap-3 p-3 rounded-lg bg-destructive/10 border border-destructive/30">
+              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-destructive">{submitError}</p>
+            </div>
+          )}
+
           <div className="space-y-2">
-            <Label htmlFor="title" className="text-foreground font-semibold">Trip Title</Label>
+            <Label htmlFor="title" className="text-foreground font-semibold">Trip Title *</Label>
             <Input 
               id="title" 
               placeholder="e.g. Pacific Coast Highway" 
