@@ -1,0 +1,101 @@
+Build a modern full-stack React web app called **RoadTrip Stories** that lets users track and share road trips.
+
+Tech stack:
+
+* React frontend with TypeScript
+* Map using OpenStreetMap and Leaflet
+* Backend with Supabase (authentication, database, storage)
+* Tailwind CSS for styling
+
+Core concept:
+Users can create road trips, add stops along a route, attach photos and stories to each stop, and explore trips created by other users.
+
+Core features:
+
+1. Authentication
+
+* Users can sign up and log in
+* Each user has a profile with username, bio, and profile picture
+
+2. Create a road trip
+
+* Button: “Create Trip”
+* Trip fields: title, description, start date, end date
+* Trip cover image
+* Trip visibility: public or private
+
+3. Interactive map
+
+* Display a map using OpenStreetMap
+* Users can click on the map to add stops
+* Each stop creates a marker
+
+4. Stop details
+   Each stop contains:
+
+* title
+* description / story
+* photos
+* date visited
+* optional tags (e.g. hiking, food, scenic view)
+
+5. Trip timeline
+
+* Stops appear in chronological order
+* Show them as both:
+
+  * a list timeline
+  * markers connected on the map
+
+6. Image uploads
+
+* Users can upload photos for each stop
+* Store images in Supabase storage
+* Display them as a gallery
+
+7. Explore page
+
+* Public trips from all users
+* Search trips by location, tags, or title
+* Map view showing trip routes
+
+8. Trip view page
+
+* Map with the full route
+* All stops shown with markers
+* Story content for each stop
+* Photo gallery
+
+9. Social features
+
+* Users can like trips
+* Users can bookmark trips
+* Basic comments on trips
+
+10. Responsive design
+
+* Works well on mobile and desktop
+
+UI requirements:
+
+* Clean modern travel aesthetic
+* Large map interface
+* Card-based layout for trips
+* Smooth animations for markers and timeline
+
+Data models:
+
+* Users
+* Trips
+* Stops
+* Photos
+* Likes
+* Comments
+
+Bonus features if possible:
+
+* Generate route lines connecting stops
+* Cluster map markers
+* Trip statistics (distance, number of stops)
+
+Focus on building a clean MVP with working map interaction, trip creation, stop markers, photo uploads, and an explore page.
